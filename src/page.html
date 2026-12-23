@@ -7,17 +7,17 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b81f2d'/%3E%3Cpath d='M8 17l6 6 11-13' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <script>if(location.hash.length>1)document.documentElement.classList.add("private");addEventListener("hashchange",()=>location.reload())</script>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Lilita+One&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#b81f2d,#5a0e17);--card:light-dark(#fff,#2b0a0f);--ink:light-dark(#2a0b0f,#ffeef0);--line:light-dark(#8f1420,#7d2530);--rule:light-dark(#efd5d8,#4a1a21);--gold:#ffc83d;--big:"Lilita One","Arial Black",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:#fff;font:600 18px/1.12 "Barlow Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:#fff;font:700 18px/1.12 Carlito,Calibri,sans-serif;font-variant-ligatures:none;overflow-x:clip}
 button,textarea,input{font:inherit;color:inherit;margin:0}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
 [hidden],.private .pub,.locked #game,.locked #gifts,.locked #linkRow,.locked #pwForm:not(.creating){display:none!important}
 .knit{display:block;width:100%;height:70px;flex:none}
-#lang{position:absolute;top:13px;right:max(8px,50% - 360px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#fff;box-shadow:0 0 0 7px var(--bg)}
+#lang{position:absolute;top:13px;right:max(8px,50% - 360px);display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:12px;background:#fff;box-shadow:0 0 0 3px var(--bg)}
 #lang a{display:flex;align-items:center;justify-content:center;gap:6px;width:62px;height:36px;border-radius:8px;color:#2a0b0f;font-size:18px;text-decoration:none}
 #lang svg{width:21px;height:14px;border-radius:2px}
 #lang [aria-current]{background:var(--gold)}
@@ -84,8 +84,8 @@ h2{margin:30px 0 10px;font:400 28px/1.05 var(--big)}
 #list label{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:center;background:var(--card);padding-left:6px;text-align:center}
 #list label:last-child{grid-column:1/-1}
 #list textarea{display:block;width:100%;height:46px;border:0;border-radius:0;background:transparent;font-size:17px;line-height:20px;padding:13px 10px 13px 6px;resize:none;overflow:hidden}
-.guide{font-weight:500;font-size:19px;line-height:1.4}
-.guide h3{margin:20px 0 4px;font:600 22px/1.2 inherit;font-family:inherit}
+.guide{font-weight:400;font-size:19px;line-height:1.4}
+.guide h3{margin:20px 0 4px;font:700 22px/1.2 inherit;font-family:inherit}
 .guide p,.guide ol{margin:0 0 10px}.guide ol{padding-left:1.2em}
 .idea{background:var(--card);color:var(--ink);border-radius:10px;padding:16px;margin-top:10px}
 .idea h3{margin:0 0 10px}
@@ -250,7 +250,18 @@ function draw(){
     };
     return b;
   }));
-  paint();
+  fitWords();paint();
+}
+// shrinks a square's text only when its longest word is wider than the square
+const pen=document.createElement('canvas').getContext('2d');
+function fitWords(){
+  const els=[...grid.children].map(c=>c.querySelector('.body')||c);els.forEach(e=>e.style.fontSize='');
+  els.map(e=>{
+    const c=getComputedStyle(e),size=parseFloat(c.fontSize),room=e.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);
+    pen.font=c.fontWeight+' '+size+'px '+c.fontFamily;
+    const w=Math.max(0,...e.textContent.split(/[\s\u200b-]+/).map(t=>pen.measureText(t).width))+1;
+    return w>room?Math.max(9,size*room/w):0;
+  }).forEach((f,i)=>{if(f)els[i].style.fontSize=f+'px'});
 }
 const fit=a=>{a.style.height='46px';a.style.height=a.scrollHeight+'px'};
 function fields(){
@@ -323,7 +334,7 @@ if(!local){
   room?open():enter();
   try{if(room&&sessionStorage.getItem('bingo-neuf')===room){sessionStorage.removeItem('bingo-neuf');showLink()}}catch{}
 }
-let large=innerWidth;const fitAll=()=>N.forEach(i=>fit($('c'+i)));
+let large=innerWidth;const fitAll=()=>{N.forEach(i=>fit($('c'+i)));fitWords()};
 addEventListener('resize',()=>{if(innerWidth!==large){large=innerWidth;fitAll()}});
 document.fonts&&document.fonts.ready.then(fitAll);
 }
