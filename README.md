@@ -1,37 +1,39 @@
 # Bingo
 
-Générateur de grille de bingo 5x5 à remplir, partager et cocher à plusieurs, en direct.
+Custom 5x5 bingo card generator: write your squares, share the link, mark the same card together live.
 
-**En ligne :** [ledoudi.com/bingo](https://ledoudi.com/bingo/)
+**Live:** [ledoudi.com/bingo/en](https://ledoudi.com/bingo/en/) (EN) · [French version](https://ledoudi.com/bingo/)
 
-## Fonctions
-- 25 cases à remplir, mélange de la grille, cases verrouillables
-- Une case touchée passe en vert, puis en rouge, puis revient à blanc
-- Un lien de partage : toutes les personnes qui l'ouvrent cochent la même grille en temps réel
-- Sans compte ni installation
+## Features
+- 25 squares to fill in, shuffle, swap or lock
+- One tap marks a square in green, a second in red, a third clears it
+- Share link: everyone who opens it plays on the same card in real time
+- FR / EN switch on every page, including shared cards
+- No install, no account
 
-## Structure
-| Chemin | Contenu |
+## Project structure
+| Path | Content |
 |---|---|
-| `src/page.html` | La page (HTML, CSS et JavaScript) |
-| `src/worker.js` | Le serveur : page, image de partage, grilles partagées (Durable Objects, WebSocket) |
-| `wrangler.jsonc` | Configuration Cloudflare |
+| `src/page.html` | Page template: HTML, CSS and JavaScript, no text |
+| `src/lang/en.js`, `src/lang/fr.js` | All texts and SEO tags, one file per language |
+| `src/worker.js` | Server: pages, share image, shared cards (Durable Objects, WebSocket) |
+| `wrangler.jsonc` | Cloudflare configuration |
 
-Une grille partagée est effacée après 365 jours sans modification.
+A shared card is deleted 365 days after its last change.
 
-## Lancer en local
-Créer un fichier `.dev.vars` :
+## Run locally
+Create a `.dev.vars` file:
 ```
-CLE="une-cle"
-SEL="une-longue-valeur-aleatoire"
+CLE="any-key"
+SEL="a-long-random-value"
 ```
-puis `npx wrangler dev`, et ouvrir http://localhost:8787/bingo/.
+then run `npx wrangler dev` and open http://localhost:8787/bingo/en/.
 
-## Mise en ligne
-Chaque push sur `main` est mis en ligne par Cloudflare (Workers Builds). Secrets à définir sur Cloudflare :
+## Deployment
+Every push to `main` is deployed by Cloudflare Workers Builds. Secrets to set on Cloudflare:
 
-| Secret | Rôle |
+| Secret | Role |
 |---|---|
-| `CLE` | Clé de la grille privée (`/bingo/#<clé>`) |
-| `SEL` | Signe le cookie d'accès à la grille privée |
-| `MDP_DEFAUT` | Mot de passe par défaut de la grille privée, haché (JSON `sel`, `h`, `v`) |
+| `CLE` | Key of the private card (`/bingo/#<key>`) |
+| `SEL` | Signs the access cookie of the private card |
+| `MDP_DEFAUT` | Default password of the private card, hashed (JSON `sel`, `h`, `v`) |

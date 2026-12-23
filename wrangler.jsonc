@@ -7,7 +7,7 @@
   "preview_urls": false,
   "routes": [{ "pattern": "ledoudi.com/bingo*", "zone_name": "ledoudi.com" }],
   "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": false }],
-  // Secrets à définir sur Cloudflare, jamais ici : CLE, SEL, MDP_DEFAUT (voir README)
+  // Secrets are set on Cloudflare, never here: CLE, SEL, MDP_DEFAUT (see README)
   "vars": { "DATE_MDP": "2026-12-29T23:00:00Z" },
   "durable_objects": { "bindings": [{ "name": "GRILLE", "class_name": "Grille" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Grille"] }],
