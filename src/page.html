@@ -63,6 +63,9 @@ h2{margin:30px 0 10px;font:400 28px/1.05 var(--big)}
 .lock{position:relative;z-index:1;flex:none;height:34px;width:100%;border:0;padding:0;display:grid;place-items:center;background:#f7e6e8;color:#a5626a}
 .lock[aria-pressed=true]{background:#2a0b0f;color:#fff}
 .lock svg{width:19px;height:19px}
+#board{position:relative}
+#cellText{position:absolute;z-index:6;display:block;border:4px solid var(--gold);border-radius:10px;background:#fff;color:#2a0b0f;font-size:17px;line-height:20px;text-align:center;padding:8px;resize:none;overflow:hidden;box-shadow:0 8px 20px rgb(42 11 15/.45)}
+#cellText:focus-visible{outline:none}
 #grid .sel,#grid .over{box-shadow:inset 0 0 0 4px var(--gold)}
 #grid .drag{z-index:5;pointer-events:none;box-shadow:0 8px 20px rgb(42 11 15/.45)}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -95,7 +98,7 @@ footer{margin-top:28px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:17px}
 a{color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{body{background:#fff;color:#000}.knit,#lang,.intro,.row,#gifts,#sync,#editor,#stats,h2,.guide,#pwForm{display:none!important}#letters b{border:2px solid #000;color:#000;box-shadow:none}#grid,#grid>*{border-color:#000;break-inside:avoid}#grid{gap:0;overflow:visible}#grid>*{outline:1px solid #000}}
+@media print{body{background:#fff;color:#000}.knit,#lang,.intro,.row,#cellText,#gifts,#sync,#editor,#stats,h2,.guide,#pwForm{display:none!important}#letters b{border:2px solid #000;color:#000;box-shadow:none}#grid,#grid>*{border-color:#000;break-inside:avoid}#grid{gap:0;overflow:visible}#grid>*{outline:1px solid #000}}
 </style>
 </head>
 <body>
@@ -113,7 +116,7 @@ a{color:inherit}
 <form id="gate" class="row" hidden><input id="pw" type="password" autocomplete="current-password" aria-label="{{password}}" placeholder="{{password}}" required><button>{{enter}}</button></form>
 <div id="game">
 <div id="letters" aria-hidden="true"><b>B</b><b>I</b><b>N</b><b>G</b><b>O</b></div>
-<div id="grid"></div>
+<div id="board"><div id="grid"></div><textarea id="cellText" rows="1" maxlength="90" enterkeyhint="done" hidden></textarea></div>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="statsBox" hidden><h2>Stats</h2><ul id="stats"></ul></div>
 <div id="editor"><h2>{{squares}}</h2><label id="titleRow">{{title}}<input id="ti" maxlength="60" autocomplete="off"></label><div id="list"></div></div>
@@ -179,7 +182,6 @@ function paint(){
   [...grid.children].forEach((c,p)=>{
     const i=d.order[p],{t,s}=C(i),b=c.querySelector('.body')||c;
     c.classList.toggle('on',s==='on');c.classList.toggle('no',s==='no');c.classList.toggle('line',gold.has(p));c.classList.toggle('sel',edit&&sel===i);
-    if(edit)b.setAttribute('aria-pressed',sel===i);
     if(edit||t.trim())b.setAttribute('aria-label',(t.trim()||T.empty)+(s==='on'?', '+T.green:s==='no'?', '+T.red:''));
   });
   B.classList.toggle('win',lines.length>0);
@@ -206,7 +208,7 @@ function editCell(i,p){
   b.type=k.type='button';b.className='body';k.className='lock';b.textContent=label(C(i).t);
   k.setAttribute('aria-pressed',C(i).l);k.innerHTML=LOCK(C(i).l);k.setAttribute('aria-label',T.lock+T.colon+' '+(C(i).t.trim()||T.empty.toLowerCase()));
   k.onclick=()=>{put({cells:{['c'+i]:{l:!C(i).l}}});k.setAttribute('aria-pressed',C(i).l);k.innerHTML=LOCK(C(i).l)};
-  // drag one square onto another, or tap one then the other
+  // drag one square onto another to swap them, tap one to write in it
   let from=null,moved=false,over=null;
   const end=()=>{c.classList.remove('drag');over&&over.classList.remove('over');from=null;release()};
   b.onpointerdown=e=>{if(e.button)return;from=[e.clientX,e.clientY];busy=true;moved=false;over=null;b.setPointerCapture(e.pointerId)};
@@ -214,7 +216,7 @@ function editCell(i,p){
     if(!from)return;
     const x=e.clientX-from[0],y=e.clientY-from[1];
     if(!moved&&Math.hypot(x,y)<8)return;
-    if(!moved){moved=true;sel=null;paint();c.classList.add('drag')}
+    if(!moved){moved=true;closeText();c.classList.add('drag')}
     c.style.transform='translate('+x+'px,'+y+'px) scale(1.04)';
     const h=document.elementFromPoint(e.clientX,e.clientY),t=h&&h.closest('#grid>div'),o=t&&t!==c?t:null;
     if(o!==over){over&&over.classList.remove('over');over=o;o&&o.classList.add('over')}
@@ -223,14 +225,13 @@ function editCell(i,p){
   b.onpointercancel=()=>{c.style.transform='';end()};
   b.onclick=()=>{
     if(moved){moved=false;return}
-    if(sel===null)sel=i;else if(sel===i)sel=null;else return swap(d.order.indexOf(sel),p);
-    paint();
+    openText(i);
   };
   c.append(b,k);return c;
 }
 function swap(p,r){
   const A=grid.children[p].getBoundingClientRect(),Z=grid.children[r].getBoundingClientRect(),o=[...d.order];
-  [o[p],o[r]]=[o[r],o[p]];sel=null;put({order:o});draw();
+  [o[p],o[r]]=[o[r],o[p]];put({order:o});draw();
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const[i,f]of[[p,Z],[r,A]]){
     const c=grid.children[i],n=c.getBoundingClientRect();
     c.animate([{transform:'translate('+(f.left-n.left)+'px,'+(f.top-n.top)+'px)',zIndex:4},{transform:'none',zIndex:4}],{duration:240,easing:'ease-out'});
@@ -250,8 +251,37 @@ function draw(){
     };
     return b;
   }));
-  fitWords();paint();
+  fitWords();paint();placeText();
 }
+// text box opened over the tapped square, wider than the square on a phone
+const box=$('cellText');
+function openText(i){
+  sel=i;box.hidden=false;box.value=C(i).t;box.setAttribute('aria-label',T.square+' '+(d.order.indexOf(i)+1));
+  paint();placeText();box.focus();box.setSelectionRange(box.value.length,box.value.length);
+}
+function closeText(){if(sel===null)return;sel=null;box.hidden=true;paint()}
+function placeText(){
+  if(sel===null)return;
+  const c=grid.children[d.order.indexOf(sel)],w=c.offsetWidth<130?220:c.offsetWidth+8;
+  box.style.width=w+'px';box.style.top=c.offsetTop+'px';
+  box.style.left=Math.max(0,Math.min(grid.offsetWidth-w,c.offsetLeft+(c.offsetWidth-w)/2))+'px';
+  box.style.height='0';box.style.paddingTop='8px';
+  const text=box.scrollHeight+8,h=Math.max(c.offsetHeight-34,text);
+  box.style.height=h+'px';box.style.paddingTop=8+(h-text)/2+'px';
+}
+function write(i,a){
+  if(/\n/.test(a.value))a.value=a.value.replace(/\s*\n\s*/g,' ');
+  const c={t:a.value};if(!a.value.trim())c.s='';
+  put({cells:{['c'+i]:c}},500);draw();
+}
+box.oninput=()=>{write(sel,box);fields()};
+box.onblur=()=>{if(document.hasFocus())closeText()};
+box.onkeydown=e=>{
+  if(e.isComposing)return;
+  const p=d.order.indexOf(sel);
+  if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();closeText();grid.children[p].querySelector('.body').focus({preventScroll:true})}
+  else if(e.key==='Tab'){const n=d.order[p+(e.shiftKey?-1:1)];if(n!==undefined){e.preventDefault();openText(n)}}
+};
 // shrinks a square's text only when its longest word is wider than the square
 const pen=document.createElement('canvas').getContext('2d');
 function fitWords(){
@@ -271,17 +301,13 @@ function fields(){
 $('list').replaceChildren(...N.map(i=>{
   const l=document.createElement('label'),a=document.createElement('textarea');
   a.id='c'+i;a.rows=1;a.maxLength=90;a.setAttribute('aria-label',T.square+' '+(i+1));
-  a.oninput=()=>{
-    if(/\n/.test(a.value))a.value=a.value.replace(/\s*\n\s*/g,' ');
-    const c={t:a.value};if(!a.value.trim())c.s='';
-    fit(a);put({cells:{['c'+i]:c}},500);draw();
-  };
+  a.oninput=()=>{write(i,a);fit(a)};
   l.append(i+1,a);return l;
 }));
 $('ti').oninput=()=>{put({title:$('ti').value},500);paint()};
-$('edit').onclick=()=>{edit=!edit;sel=null;draw()};
+$('edit').onclick=()=>{closeText();edit=!edit;draw()};
 $('mix').onclick=()=>{
-  sel=null;const o=[...d.order],m=N.filter(p=>!C(o[p]).l);
+  closeText();const o=[...d.order],m=N.filter(p=>!C(o[p]).l);
   for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),a=m[i],b=m[j];[o[a],o[b]]=[o[b],o[a]]}
   put({order:o});draw();
 };
@@ -334,7 +360,7 @@ if(!local){
   room?open():enter();
   try{if(room&&sessionStorage.getItem('bingo-neuf')===room){sessionStorage.removeItem('bingo-neuf');showLink()}}catch{}
 }
-let large=innerWidth;const fitAll=()=>{N.forEach(i=>fit($('c'+i)));fitWords()};
+let large=innerWidth;const fitAll=()=>{N.forEach(i=>fit($('c'+i)));fitWords();placeText()};
 addEventListener('resize',()=>{if(innerWidth!==large){large=innerWidth;fitAll()}});
 document.fonts&&document.fonts.ready.then(fitAll);
 }

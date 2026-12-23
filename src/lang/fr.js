@@ -29,7 +29,7 @@ export default {
   guide: `<div class="guide pub">
 <h2>Comment créer un bingo personnalisé</h2>
 <ol><li>Écrivez jusqu'à 25 phrases dans la liste, ou partez d'une des idées ci-dessous.
-<li>Avec le crayon, échangez deux cases, verrouillez-en ou mélangez toute la grille.
+<li>Avec le crayon, touchez une case pour écrire dedans, glissez-la sur une autre pour les échanger, verrouillez-en ou mélangez toute la grille.
 <li>Avec le bouton de partage, obtenez un lien unique à envoyer à votre groupe.
 <li>Pendant la partie, un appui coche la case en vert, un deuxième la barre en rouge, un troisième l'efface. Une ligne, une colonne ou une diagonale verte, c'est bingo.</ol>
 <h2>Idées de grilles de bingo</h2>

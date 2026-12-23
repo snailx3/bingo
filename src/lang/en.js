@@ -29,7 +29,7 @@ export default {
   guide: `<div class="guide pub">
 <h2>How to make a custom bingo card</h2>
 <ol><li>Write up to 25 phrases in the list, or start from one of the ideas below.
-<li>With the pencil, swap two squares, lock some of them or shuffle the whole card.
+<li>With the pencil, tap a square to write in it, drag it onto another to swap them, lock some or shuffle the whole card.
 <li>With the share button, get a unique link to send to your group.
 <li>During the game, one tap marks the square in green, a second tap crosses it out in red, a third clears it. A full green row, column or diagonal is a bingo.</ol>
 <h2>Bingo card ideas</h2>
