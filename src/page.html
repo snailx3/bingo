@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--seo-->
+<title>Générateur de bingo personnalisé gratuit à partager</title>
+<meta name="description" content="Écrivez vos 25 cases, envoyez le lien et cochez la même grille en direct sur vos téléphones. Noël, réunion, mariage : sans compte, sans pub, imprimable.">
+<meta name="author" content="ledoudi">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ledoudi.com/bingo/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="ledoudi">
+<meta property="og:url" content="https://ledoudi.com/bingo/">
+<meta property="og:title" content="Générateur de bingo personnalisé gratuit">
+<meta property="og:description" content="Créez votre grille, envoyez le lien, cochez ensemble en direct.">
+<meta property="og:image" content="https://ledoudi.com/bingo/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grille de bingo 5 x 5 avec des cases cochées en vert">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Générateur de bingo personnalisé","url":"https://ledoudi.com/bingo/","image":"https://ledoudi.com/bingo/og.png","description":"Outil en ligne pour créer une grille de bingo de 25 cases avec ses propres phrases, la partager par lien et la cocher à plusieurs en direct.","applicationCategory":"GameApplication","operatingSystem":"Web","browserRequirements":"JavaScript","inLanguage":"fr","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"publisher":{"@type":"Organization","name":"ledoudi","url":"https://ledoudi.com/"}}</script>
+<!--/seo-->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b81f2d'/%3E%3Cpath d='M8 17l6 6 11-13' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>if(location.hash.length>1)document.documentElement.classList.add("prive");addEventListener("hashchange",()=>location.reload())</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b81f2d,#5a0e17);--card:light-dark(#fff,#2b0a0f);--ink:light-dark(#2a0b0f,#ffeef0);--line:light-dark(#8f1420,#7d2530);--rule:light-dark(#efd5d8,#4a1a21);--gold:#ffc83d;--big:"Lilita One","Arial Black",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);color:#fff;font:600 18px/1.12 "Barlow Condensed","Arial Narrow",sans-serif;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit;margin:0}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+[hidden],.prive .pub,.verrou #jeu,.verrou #gifts,.verrou #lien,.verrou #choix:not(.creer){display:none!important}
+.knit{display:block;width:100%;height:70px;flex:none}
+main{width:min(720px,100% - 16px);margin:0 auto auto;padding-block:14px 24px;container-type:inline-size}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+h1{margin:0;font:400 clamp(28px,7.2cqi,48px)/1.05 var(--big);overflow-wrap:break-word}
+#gifts{display:flex;gap:8px;flex:none}
+.gift{position:relative;width:52px;height:58px;padding:0;border:0;background:none;color:#b81f2d;--p:#fff;--o:#f1d3d6;--r:#ffc83d;--k:#e3a512;transition:transform .15s}
+.gift:active{transform:scale(.92)}
+.gift .box{position:absolute;inset:0;width:100%;height:100%}
+.gift .ic{position:absolute;left:15px;top:30px;width:22px;height:22px}
+.gift[aria-pressed=true]{color:#2a0b0f;--p:#ffc83d;--o:#e3a512;--r:#fff;--k:#f1d3d6}
+.gift:focus-visible{outline-offset:2px;border-radius:8px}
+@media(hover:hover){.gift:hover{transform:translateY(-3px)}}
+.prive:not(.pret) h1{visibility:hidden}
+h2{margin:30px 0 10px;font:400 28px/1.05 var(--big)}
+.intro{margin:0 0 16px;max-width:34em;font-size:20px;line-height:1.3}
+#sync{margin:0 0 12px;text-align:center}#sync:empty{display:none}
+.wait #grid{opacity:.55;pointer-events:none}
+#letters,#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+#letters{margin-bottom:8px;justify-items:center}
+#letters b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#fff;color:#b81f2d;font:400 26px/1 var(--big);box-shadow:inset -5px -5px 0 #f1d3d6}
+.win #letters b{background:var(--gold);color:#2a0b0f;box-shadow:inset -5px -5px 0 #e3a512;animation:hop .5s ease-out 2}
+@keyframes hop{40%{transform:translateY(-12px)}}
+#grid{grid-auto-rows:minmax(clamp(108px,17.5cqi,126px),1fr);gap:2px;background:var(--line);border:2px solid var(--line);border-radius:10px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#grid>*{width:100%;height:100%;border:0;border-radius:0;position:relative;background:#fff;color:#2a0b0f;font-size:clamp(13px,2.7cqi,19px);text-align:center;padding:clamp(1px,1.6cqi - 4px,8px);overflow-wrap:break-word}
+#grid .on,#grid .no{color:rgb(42 11 15/.68)}
+#grid .on{background:#c4f0d3;text-decoration:line-through}
+#grid .no{background:#ffcfd3}
+#grid .on::after,#grid .no::after{content:"";position:absolute;inset:0;margin:auto;width:min(80%,96px);aspect-ratio:1;opacity:.5;background:center/contain no-repeat;pointer-events:none}
+#grid .on::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312915a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l5.5 5.5L20 6.5'/%3E%3C/svg%3E")}
+#grid .no::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d3283a' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E")}
+#grid .line{box-shadow:inset 0 0 0 4px var(--gold)}
+#grid .pop{animation:pop .28s ease-out}
+#grid .pop::after{animation:stamp .28s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{35%{transform:scale(.9)}}
+@keyframes stamp{from{transform:scale(2) rotate(-18deg);opacity:0}}
+#grid.edit{border-color:var(--gold);grid-auto-rows:minmax(clamp(142px,17.5cqi + 34px,160px),1fr)}
+#grid.edit>div{display:flex;flex-direction:column;padding:0}
+#grid.edit>div::after{bottom:34px}
+.body{flex:1;width:100%;border:0;background:none;padding:clamp(1px,1.6cqi - 4px,8px);text-align:center;text-decoration:inherit;overflow-wrap:break-word;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lock{position:relative;z-index:1;flex:none;height:34px;width:100%;border:0;padding:0;display:grid;place-items:center;background:#f7e6e8;color:#a5626a}
+.lock[aria-pressed=true]{background:#2a0b0f;color:#fff}
+.lock svg{width:19px;height:19px}
+#grid .sel,#grid .over{box-shadow:inset 0 0 0 4px var(--gold)}
+#grid .drag{z-index:5;pointer-events:none;box-shadow:0 8px 20px rgb(42 11 15/.45)}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
+.row button,.idee button{height:48px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font-size:19px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px}
+@media(hover:hover){.row button:hover,.idee button:hover{background:#fff;color:#8f1420}}
+.row input{height:48px;width:100%;border:0;border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font-size:17px}
+.row label{align-self:center;font-size:19px}
+#stats,#list,#titre{margin:0;padding:0;list-style:none;background:var(--card);color:var(--ink);border-radius:10px;overflow:hidden}
+#stats li{display:grid;grid-template-columns:9.2em 1.6em minmax(0,1fr);align-items:center;gap:8px;min-height:46px;padding:8px 14px;font-size:19px}
+#stats li+li{border-top:1px solid var(--rule)}
+#stats b{font:400 26px/1 var(--big);text-align:right}
+#stats span{display:flex;flex-wrap:wrap;gap:4px}
+#stats i{width:16px;height:16px;border-radius:4px;background:light-dark(#efc9cd,#5e2630)}
+#stats .on{background:#12915a}#stats .no{background:#d3283a}
+#titre{display:grid;grid-template-columns:4em minmax(0,1fr);align-items:center;padding-left:14px;margin-bottom:8px}
+#titre input{height:46px;border:0;background:transparent;font-size:17px}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1px;background:var(--rule)}
+#list label{display:grid;grid-template-columns:2em minmax(0,1fr);align-items:center;background:var(--card);padding-left:6px;text-align:center}
+#list label:last-child{grid-column:1/-1}
+#list textarea{display:block;width:100%;height:46px;border:0;border-radius:0;background:transparent;font-size:17px;line-height:20px;padding:13px 10px 13px 6px;resize:none;overflow:hidden}
+.guide{font-weight:500;font-size:19px;line-height:1.4}
+.guide h3{margin:20px 0 4px;font:600 22px/1.2 inherit;font-family:inherit}
+.guide p,.guide ol{margin:0 0 10px}.guide ol{padding-left:1.2em}
+.idee{background:var(--card);color:var(--ink);border-radius:10px;padding:16px;margin-top:10px}
+.idee h3{margin:0 0 10px}
+.idee ul{margin:0 0 14px;padding-left:1.1em;columns:2 260px;font-size:17px}
+.idee button{width:100%;border-color:#b81f2d;background:#b81f2d}
+footer{margin-top:28px;display:flex;flex-wrap:wrap;gap:6px 20px;font-size:17px}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000}.knit,.intro,.row,#gifts,#sync,#edition,#stats,h2,.guide,#choix{display:none!important}#letters b{border:2px solid #000;color:#000;box-shadow:none}#grid,#grid>*{border-color:#000;break-inside:avoid}#grid{gap:0;overflow:visible}#grid>*{outline:1px solid #000}}
+</style>
+</head>
+<body>
+<svg class="knit" aria-hidden="true"><defs>
+<pattern id="noel" width="110" height="70" patternUnits="userSpaceOnUse"><path transform="scale(5)" fill="#fff" d="M5 2h1v1h-1zM4 3h3v1h-3zM3 4h5v1h-5zM4 5h3v1h-3zM3 6h5v1h-5zM2 7h7v1h-7zM3 8h5v1h-5zM1 9h9v1h-9zM5 10h1v1h-1zM12 2h1v1h-1zM16 2h1v3h-1zM20 2h1v1h-1zM13 3h1v1h-1zM19 3h1v1h-1zM14 4h1v1h-1zM18 4h1v1h-1zM15 5h3v1h-3zM12 6h9v1h-9zM15 7h3v1h-3zM14 8h1v1h-1zM16 8h1v3h-1zM18 8h1v1h-1zM13 9h1v1h-1zM19 9h1v1h-1zM12 10h1v1h-1zM20 10h1v1h-1z"/></pattern>
+<pattern id="uni" width="110" height="70" patternUnits="userSpaceOnUse"><path transform="scale(5)" fill="#fff" d="M5 3h1v1h-1zM4 4h3v1h-3zM3 5h5v1h-5zM2 6h7v1h-7zM3 7h5v1h-5zM4 8h3v1h-3zM5 9h1v1h-1zM16 4h1v5h-1zM14 6h5v1h-5z"/></pattern>
+<pattern id="pts" width="10" height="70" patternUnits="userSpaceOnUse"><path fill="#ffc83d" d="M0 0h5v5h-5zM0 60h5v5h-5z"/></pattern><symbol id="cadeau" viewBox="0 0 52 58"><path fill="var(--r)" d="M26 14C21 1 6 1 9 9c1.5 4 10 5 17 5zM26 14C31 1 46 1 43 9c-1.5 4-10 5-17 5z"/><path fill="#b81f2d" d="M22 11c-3-5-9-6-9-3 0 2 5 3 9 3zM30 11c3-5 9-6 9-3 0 2-5 3-9 3z"/><rect x="4" y="22" width="44" height="36" rx="8" fill="var(--p)"/><rect x="4" y="22" width="44" height="6" fill="var(--o)"/><rect x="1" y="13" width="50" height="11" rx="4" fill="var(--p)"/><rect x="22" y="13" width="8" height="11" fill="var(--r)"/><rect x="21" y="8" width="10" height="7" rx="3" fill="var(--k)"/></symbol></defs>
+<rect class="motif" width="100%" height="100%" fill="url(#uni)"/><rect width="100%" height="100%" fill="url(#pts)"/></svg>
+<main>
+<header><h1 id="h1">Générateur de bingo personnalisé</h1><div id="gifts"><button id="mix" class="gift" type="button" aria-label="Shuffle" title="Shuffle" hidden><svg class="box" aria-hidden="true"><use href="#cadeau"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button><button id="edit" class="gift" type="button" aria-label="Modifier" title="Modifier" aria-pressed="false"><svg class="box" aria-hidden="true"><use href="#cadeau"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19 4 20zM14.5 6l3.5 3.5"/></svg></button><button id="part" class="gift" type="button" aria-label="Partager" title="Partager"><svg class="box" aria-hidden="true"><use href="#cadeau"/></svg><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.7 10.5l6.6-4M8.7 13.5l6.6 4"/></svg></button></div></header>
+<div id="lien" class="row" hidden><input id="url" readonly aria-label="Lien de partage"><button id="copier" type="button">Copier le lien</button></div>
+<!--pub--><p class="intro pub">Écrivez vos cases, partagez le lien, cochez la même grille ensemble en direct. Gratuit, sans inscription.</p><!--/pub-->
+<div id="sync" role="status"></div>
+<form id="porte" class="row" hidden><input id="mdp" type="password" autocomplete="current-password" aria-label="Mot de passe" placeholder="Mot de passe" required><button>Entrer</button></form>
+<div id="jeu">
+<div id="letters" aria-hidden="true"><b>B</b><b>I</b><b>N</b><b>G</b><b>O</b></div>
+<div id="grid"></div>
+<p class="sr" id="live" aria-live="polite"></p>
+<div id="bilan" hidden><h2>Stats</h2><ul id="stats"></ul></div>
+<div id="edition"><h2>Les 25 cases</h2><label id="titre">Titre<input id="ti" maxlength="60" autocomplete="off"></label><div id="list"></div></div>
+</div>
+<form id="choix" hidden><h2>Mot de passe dès le 30 décembre</h2><div class="row"><input id="ancien" type="password" autocomplete="current-password" aria-label="Mot de passe actuel" placeholder="Mot de passe actuel"><input id="neuf" type="password" autocomplete="new-password" minlength="6" aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe" required><button>Enregistrer</button></div></form>
+<!--pub--><div class="guide pub">
+<h2>Comment créer un bingo personnalisé</h2>
+<ol><li>Écrivez jusqu'à 25 phrases dans la liste, ou partez d'une des idées ci-dessous.
+<li>Avec le crayon, échangez deux cases, verrouillez-en ou mélangez toute la grille.
+<li>Avec le bouton de partage, obtenez un lien unique à envoyer à votre groupe.
+<li>Pendant la partie, un appui coche la case en vert, un deuxième la barre en rouge, un troisième l'efface. Une ligne, une colonne ou une diagonale verte, c'est bingo.</ol>
+<h2>Idées de grilles de bingo</h2>
+<section class="idee" data-noel="1"><h3>Bingo de Noël en famille</h3><ul><li>Quelqu'un s'endort sur le canapé<li>Un enfant ouvre un cadeau avant l'heure<li>« C'était mieux avant »<li>Un cadeau déjà reçu l'an dernier<li>La bûche arrive trop tard<li>Quelqu'un parle politique<li>Un pull de Noël ridicule<li>Les piles ne sont pas fournies<li>On reprend du fromage<li>Photo de famille floue<li>Quelqu'un chante faux<li>Un verre renversé sur la nappe<li>« Je n'ai plus faim », puis dessert<li>Un appel vidéo qui coupe<li>Le chat attaque le sapin<li>Quelqu'un raconte la même histoire<li>Papier cadeau gardé pour l'an prochain<li>Retard de plus de 30 minutes<li>Le plat est trop cuit<li>Question gênante à table<li>Quelqu'un finit les chocolats<li>Un jeu de société qui tourne mal<li>« Il ne fallait pas »<li>Départ annoncé, une heure de plus<li>Chacun repart avec des restes</ul><button type="button">Utiliser cette grille</button></section>
+<section class="idee"><h3>Bingo de réunion</h3><ul><li>« Vous m'entendez ? »<li>« Tu es en muet »<li>Quelqu'un arrive en retard<li>Un chien aboie<li>« On en reparle après »<li>Partage d'écran raté<li>« Je rebondis là-dessus »<li>La réunion dépasse l'horaire<li>Un enfant passe derrière<li>« Petite question rapide »<li>Quelqu'un mange<li>Caméra coupée tout du long<li>« C'est pour quand ? »<li>Un silence de plus de 10 secondes<li>« On refait un point demain »<li>Deux personnes parlent en même temps<li>Un anglicisme par phrase<li>La connexion coupe<li>« Je n'ai pas lu le mail »<li>Un tableau illisible<li>« Ça aurait pu être un mail »<li>Deux personnes au même prénom<li>« Qui prend des notes ? »<li>Un café renversé<li>« Je dois vous laisser »</ul><button type="button">Utiliser cette grille</button></section>
+<section class="idee"><h3>Bingo de mariage</h3><ul><li>Quelqu'un pleure à la cérémonie<li>Un téléphone sonne<li>Discours de plus de 10 minutes<li>Une chaussure abandonnée<li>La chenille<li>Un enfant sous la table<li>Quelqu'un attrape le bouquet<li>Une photo avec une grimace<li>« Vous êtes magnifiques »<li>Un invité arrive en retard<li>La première danse<li>Un verre cassé<li>Quelqu'un dort à table<li>Une cravate sur la tête<li>Un jeu embarrassant pour les mariés<li>Le DJ passe les années 80<li>Un oncle sur la piste<li>La pièce montée penche<li>Une anecdote gênante<li>Quelqu'un chante au micro<li>Deux invités avec la même tenue<li>Un selfie de groupe<li>« C'est quand votre tour ? »<li>Il pleut cinq minutes<li>Quelqu'un perd ses clés</ul><button type="button">Utiliser cette grille</button></section>
+<h2>Questions fréquentes</h2>
+<h3>Le générateur de bingo est-il gratuit ?</h3><p>Oui, entièrement, sans compte à créer et sans publicité.</p>
+<h3>Peut-on jouer à plusieurs sur la même grille ?</h3><p>Oui. Toute personne qui ouvre le lien partagé voit la grille se mettre à jour en direct, peut cocher les cases et les modifier. Jusqu'à 60 appareils peuvent être connectés en même temps.</p>
+<h3>Comment imprimer la grille ?</h3><p>Lancez l'impression depuis votre navigateur : seuls le titre et la grille sortent sur la feuille.</p>
+<h3>Qui peut voir ma grille ?</h3><p>Tant que vous ne la partagez pas, elle reste dans votre navigateur. Ensuite, elle est visible par les personnes qui ont le lien, et n'est pas proposée aux moteurs de recherche.</p>
+<h3>Combien de temps le lien reste-t-il valable ?</h3><p>Un an après la dernière modification. La grille est ensuite supprimée.</p>
+<footer><a href="https://ledoudi.com/bloc-inca/">Bloc Inca, générateur de niveaux</a><a href="mailto:contact@ledoudi.com">contact@ledoudi.com</a><span>© 2026 ledoudi</span></footer>
+</div><!--/pub-->
+</main>
+<svg class="knit" aria-hidden="true"><rect class="motif" width="100%" height="100%" fill="url(#uni)"/><rect width="100%" height="100%" fill="url(#pts)"/></svg>
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement,B=document.body,grid=$('grid'),K='bingo-vierge';
+const salle=(location.pathname.match(/^\/bingo\/([a-z0-9]{14})$/)||[])[1],cle=salle?'':decodeURIComponent(location.hash.slice(1)),local=!salle&&!cle;
+const N=[...Array(25).keys()],LINES=[[0,6,12,18,24],[4,8,12,16,20]];
+for(let i=0;i<5;i++)LINES.push([0,1,2,3,4].map(j=>i*5+j),[0,1,2,3,4].map(j=>j*5+i));
+const clone=o=>JSON.parse(JSON.stringify(o)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const vide=()=>({title:'Mon bingo',noel:false,order:[...N],cells:Object.fromEntries(N.map(i=>['c'+i,{t:'',s:'',l:false}]))});
+// d : grille affichée ; srv : dernière grille reçue ; fly : envoi en cours ; q : changements à envoyer
+let d=vide(),srv=null,q=null,fly=null,edit=false,sel=null,won=0,last=0,busy=false,late=false,ws=null,nid=0,wait=500,tq=0,tf=0;
+const C=i=>d.cells['c'+i],say=t=>{$('sync').textContent=t||''};
+function apply(o,p){for(const k of['title','noel','order'])if(p[k]!==undefined)o[k]=p[k];o.cells=o.cells||{};for(const k in p.cells||{})o.cells[k]={...o.cells[k],...p.cells[k]};return o}
+function put(p,ms=0){
+  apply(d,p);
+  if(local){try{localStorage.setItem(K,JSON.stringify(d))}catch{}return}
+  q=apply(q||{},clone(p));clearTimeout(tq);tq=setTimeout(flush,ms);
+}
+function flush(){
+  if(!q||fly)return;
+  if(!ws||ws.readyState!==1){say('Connexion perdue, modifications en attente');return open()}
+  fly={id:++nid,q};q=null;ws.send(JSON.stringify(fly));tf=setTimeout(()=>ws&&ws.close(),6000);
+}
+function open(){
+  if(ws&&ws.readyState<2)return;
+  const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/bingo/ws/'+(salle||'prive'));
+  w.onmessage=e=>{
+    if(w!==ws||e.data==='pong')return;
+    const m=JSON.parse(e.data);wait=500;
+    if(m.doc){srv=m.doc;show()}
+    if(m.ack&&fly&&m.ack===fly.id){clearTimeout(tf);fly=null;if(m.bad)show();if(q)flush();else say()}
+  };
+  w.onopen=()=>{say();flush()};
+  w.onclose=e=>{
+    if(w!==ws)return;
+    ws=null;clearTimeout(tf);
+    if(fly){q=apply(clone(fly.q),q||{});fly=null}
+    if(e.code===4401)return entrer();
+    if(q||!srv)say('Connexion perdue, nouvel essai');
+    setTimeout(open,wait);wait=Math.min(15000,wait*2);
+  };
+}
+function show(){
+  if(busy){late=true;return}
+  const was=d;d=clone(srv);if(fly)apply(d,fly.q);if(q)apply(d,q);
+  B.classList.remove('wait');R.classList.add('pret');
+  const f=o=>[o.order,N.map(i=>[o.cells['c'+i].t,o.cells['c'+i].l])];
+  fields();if(same(f(was),f(d))&&grid.children.length)paint();else draw();
+  d.order.forEach((i,p)=>{if(was.cells['c'+i].s!==C(i).s)pop(grid.children[p])});
+}
+const pop=b=>{b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
+const libre=()=>{busy=false;if(late){late=false;show()}};
+function paint(){
+  const lines=LINES.filter(l=>l.every(p=>C(d.order[p]).s==='on')),gold=new Set(lines.flat());
+  [...grid.children].forEach((c,p)=>{
+    const i=d.order[p],{t,s}=C(i),b=c.querySelector('.body')||c;
+    c.classList.toggle('on',s==='on');c.classList.toggle('no',s==='no');c.classList.toggle('line',gold.has(p));c.classList.toggle('sel',edit&&sel===i);
+    if(edit)b.setAttribute('aria-pressed',sel===i);
+    if(edit||t.trim())b.setAttribute('aria-label',(t.trim()||'Case vide')+(s==='on'?', coche verte':s==='no'?', croix rouge':''));
+  });
+  B.classList.toggle('win',lines.length>0);
+  if(lines.length!==won)$('live').textContent=lines.length?'Bingo !':'';
+  won=lines.length;
+  document.querySelectorAll('.motif').forEach(r=>r.setAttribute('fill',d.noel?'url(#noel)':'url(#uni)'));
+  if(!local){$('h1').textContent=d.title||'Bingo';document.title=d.title||'Bingo'}
+  $('bilan').hidden=!d.cats;
+  if(d.cats){
+    const of=i=>{const t=C(i).t.toLowerCase(),r=d.cats.filter(c=>c[1].some(m=>t.includes(m))).map(c=>c[0]);return r.length?r:['Autre']};
+    $('stats').replaceChildren(...[...d.cats.map(c=>c[0]),'Autre'].map(n=>{
+      const ids=N.filter(i=>C(i).t.trim()&&of(i).includes(n)),st=['on','no'].flatMap(v=>ids.filter(i=>C(i).s===v).map(()=>v));
+      const li=document.createElement('li'),b=document.createElement('b'),sp=document.createElement('span');
+      b.textContent=ids.length;sp.setAttribute('role','img');sp.setAttribute('aria-label',st.filter(v=>v==='on').length+' en vert, '+st.filter(v=>v==='no').length+' en rouge, sur '+ids.length);
+      sp.append(...ids.map((_,k)=>{const e=document.createElement('i');e.className=st[k]||'';return e}));
+      li.append(n+' :',b,sp);return li;
+    }));
+  }
+}
+const label=t=>t.trim()?t.replace(/\/(?=\S)/g,'/\u200b').replace(/« /g,'«\u00a0').replace(/ ([»?!:;])/g,'\u00a0$1'):'';
+const LOCK=o=>'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 '+(o?'8 0V11':'7.7-1.5')+'"/></svg>';
+function editCell(i,p){
+  const c=document.createElement('div'),b=document.createElement('button'),k=document.createElement('button');
+  b.type=k.type='button';b.className='body';k.className='lock';b.textContent=label(C(i).t);
+  k.setAttribute('aria-pressed',C(i).l);k.innerHTML=LOCK(C(i).l);k.setAttribute('aria-label','Verrouiller : '+(C(i).t.trim()||'case vide'));
+  k.onclick=()=>{put({cells:{['c'+i]:{l:!C(i).l}}});k.setAttribute('aria-pressed',C(i).l);k.innerHTML=LOCK(C(i).l)};
+  // glisser une case sur une autre, ou toucher l'une puis l'autre
+  let from=null,moved=false,over=null;
+  const end=()=>{c.classList.remove('drag');over&&over.classList.remove('over');from=null;libre()};
+  b.onpointerdown=e=>{if(e.button)return;from=[e.clientX,e.clientY];busy=true;moved=false;over=null;b.setPointerCapture(e.pointerId)};
+  b.onpointermove=e=>{
+    if(!from)return;
+    const x=e.clientX-from[0],y=e.clientY-from[1];
+    if(!moved&&Math.hypot(x,y)<8)return;
+    if(!moved){moved=true;sel=null;paint();c.classList.add('drag')}
+    c.style.transform='translate('+x+'px,'+y+'px) scale(1.04)';
+    const h=document.elementFromPoint(e.clientX,e.clientY),t=h&&h.closest('#grid>div'),o=t&&t!==c?t:null;
+    if(o!==over){over&&over.classList.remove('over');over=o;o&&o.classList.add('over')}
+  };
+  b.onpointerup=()=>{if(!from)return;if(moved&&over)swap(p,[...grid.children].indexOf(over));else c.style.transform='';end()};
+  b.onpointercancel=()=>{c.style.transform='';end()};
+  b.onclick=()=>{
+    if(moved){moved=false;return}
+    if(sel===null)sel=i;else if(sel===i)sel=null;else return swap(d.order.indexOf(sel),p);
+    paint();
+  };
+  c.append(b,k);return c;
+}
+function swap(p,r){
+  const A=grid.children[p].getBoundingClientRect(),Z=grid.children[r].getBoundingClientRect(),o=[...d.order];
+  [o[p],o[r]]=[o[r],o[p]];sel=null;put({order:o});draw();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const[i,f]of[[p,Z],[r,A]]){
+    const c=grid.children[i],n=c.getBoundingClientRect();
+    c.animate([{transform:'translate('+(f.left-n.left)+'px,'+(f.top-n.top)+'px)',zIndex:4},{transform:'none',zIndex:4}],{duration:240,easing:'ease-out'});
+  }
+  grid.children[r].querySelector('.body').focus({preventScroll:true});
+}
+function draw(){
+  grid.classList.toggle('edit',edit);$('mix').hidden=!edit;$('edit').setAttribute('aria-pressed',edit);
+  grid.replaceChildren(...d.order.map((i,p)=>{
+    if(edit)return editCell(i,p);
+    if(!C(i).t.trim())return document.createElement('div');
+    const b=document.createElement('button');b.type='button';b.textContent=label(C(i).t);
+    b.onclick=()=>{
+      // 0,2 s mini entre deux touches, pour éviter les doubles appuis
+      const now=performance.now();if(now-last<200)return;last=now;
+      put({cells:{['c'+i]:{s:{'':'on',on:'no',no:''}[C(i).s]}}});paint();pop(b);
+    };
+    return b;
+  }));
+  paint();
+}
+const fit=a=>{a.style.height='46px';a.style.height=a.scrollHeight+'px'};
+function fields(){
+  N.forEach(i=>{const a=$('c'+i);if(a!==document.activeElement&&a.value!==C(i).t){a.value=C(i).t;fit(a)}});
+  if($('ti')!==document.activeElement)$('ti').value=d.title;
+}
+$('list').replaceChildren(...N.map(i=>{
+  const l=document.createElement('label'),a=document.createElement('textarea');
+  a.id='c'+i;a.rows=1;a.maxLength=90;a.setAttribute('aria-label','Case '+(i+1));
+  a.oninput=()=>{
+    if(/\n/.test(a.value))a.value=a.value.replace(/\s*\n\s*/g,' ');
+    const c={t:a.value};if(!a.value.trim())c.s='';
+    fit(a);put({cells:{['c'+i]:c}},500);draw();
+  };
+  l.append(i+1,a);return l;
+}));
+$('ti').oninput=()=>{put({title:$('ti').value},500);paint()};
+$('edit').onclick=()=>{edit=!edit;sel=null;draw()};
+$('mix').onclick=()=>{
+  sel=null;const o=[...d.order],m=N.filter(p=>!C(o[p]).l);
+  for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),a=m[i],b=m[j];[o[a],o[b]]=[o[b],o[a]]}
+  put({order:o});draw();
+};
+const post=(u,b)=>fetch('/bingo/api/'+u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)});
+const montre=()=>{$('lien').hidden=false;$('url').value=location.href;$('copier').textContent='Copier le lien'};
+$('part').onclick=async()=>{
+  if(!local){montre();if(navigator.share&&matchMedia('(pointer:coarse)').matches)navigator.share({title:d.title,url:location.href}).catch(()=>{});return}
+  const b=$('part');b.disabled=true;say();
+  try{
+    const r=await post('new',d);if(!r.ok)throw r.status;
+    const{id}=await r.json();try{sessionStorage.setItem('bingo-neuf',id)}catch{}
+    location.href='/bingo/'+id;
+  }catch(e){say(e===429?'Trop de grilles créées, réessaie dans une minute':'Partage impossible, réessaie')}
+  b.disabled=false;
+};
+$('copier').onclick=async()=>{try{await navigator.clipboard.writeText($('url').value)}catch{$('url').select();document.execCommand('copy')}$('copier').textContent='Copié'};
+document.querySelectorAll('.idee').forEach(e=>{
+  const b=e.querySelector('button');let avant=null;
+  b.onclick=()=>{
+    if(avant){d=avant;avant=null;put({})}
+    else{avant=clone(d);d=vide();const t=[...e.querySelectorAll('li')].map(l=>l.textContent.trim());put({title:e.querySelector('h3').textContent,noel:!!e.dataset.noel,cells:Object.fromEntries(N.map(i=>['c'+i,{t:t[i]||'',s:'',l:false}]))});$('h1').scrollIntoView({behavior:'smooth'})}
+    b.textContent=avant?'Annuler':'Utiliser cette grille';fields();draw();
+  };
+});
+// --- grille privée : clé dans le lien (#...), puis mot de passe à partir de la date fixée côté serveur ---
+async function entrer(mdp){
+  let r;try{r=await(await post('prive',{cle,mdp})).json()}catch{say('Connexion perdue, nouvel essai');return setTimeout(()=>entrer(mdp),4000)}
+  R.classList.toggle('verrou',!r.ok);$('porte').hidden=!(r.besoin==='mdp'||r.besoin==='faux');
+  $('choix').hidden=r.besoin!=='creer';$('choix').classList.toggle('creer',r.besoin==='creer');$('ancien').hidden=!r.defini;$('ancien').required=!!r.defini;
+  say({faux:'Mot de passe incorrect',cle:'Lien incorrect',stop:'Trop d\'essais, réessaie dans une minute'}[r.besoin]);
+  if(r.ok)open();
+}
+$('porte').onsubmit=e=>{e.preventDefault();entrer($('mdp').value);$('mdp').value=''};
+$('choix').onsubmit=async e=>{
+  e.preventDefault();
+  const r=await(await post('mdp',{cle,ancien:$('ancien').value,nouveau:$('neuf').value})).json().catch(()=>({}));
+  $('ancien').value=$('neuf').value='';
+  if(!r.ok)return say(r.besoin==='faux'?'Mot de passe actuel incorrect':r.besoin==='stop'?'Trop d\'essais, réessaie dans une minute':'Mot de passe non enregistré, 6 caractères minimum');
+  R.classList.remove('verrou');$('choix').classList.remove('creer');$('ancien').hidden=false;$('ancien').required=true;say('Mot de passe enregistré');if(!ws)open();
+};
+if(local)try{const o=JSON.parse(localStorage.getItem(K));if(o&&o.order.length===25&&N.every(i=>typeof o.cells['c'+i].t==='string'))d=apply(vide(),o)}catch{}
+fields();draw();
+if(!local){
+  B.classList.add('wait');
+  setInterval(()=>{if(ws&&ws.readyState===1)ws.send('ping')},25000);
+  const back=()=>{if(srv){wait=500;open()}};
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});addEventListener('online',back);
+  salle?open():entrer();
+  try{if(salle&&sessionStorage.getItem('bingo-neuf')===salle){sessionStorage.removeItem('bingo-neuf');montre()}}catch{}
+}
+let large=innerWidth;const fitAll=()=>N.forEach(i=>fit($('c'+i)));
+addEventListener('resize',()=>{if(innerWidth!==large){large=innerWidth;fitAll()}});
+document.fonts&&document.fonts.ready.then(fitAll);
+}
+</script>
+</body>
+</html>
