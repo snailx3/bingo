@@ -72,6 +72,9 @@ h2{margin:30px 0 10px;font:400 28px/1.05 var(--big)}
 .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
 .row button,.idea button{height:48px;border:2px solid #fff;border-radius:10px;background:transparent;color:#fff;font-size:19px;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:6px}
 @media(hover:hover){.row button:hover,.idea button:hover{background:#fff;color:#8f1420}}
+#plainRow{margin-top:12px}
+#plain[aria-pressed=true]{border-color:var(--gold);background:var(--gold);color:#2a0b0f}
+#grid.plain{border-color:var(--gold)}
 .row input{height:48px;width:100%;border:0;border-radius:10px;background:var(--card);color:var(--ink);padding:0 12px;font-size:17px}
 .row label{align-self:center;font-size:19px}
 #stats,#list,#titleRow{margin:0;padding:0;list-style:none;background:var(--card);color:var(--ink);border-radius:10px;overflow:hidden}
@@ -117,6 +120,7 @@ a{color:inherit}
 <div id="game">
 <div id="letters" aria-hidden="true"><b>B</b><b>I</b><b>N</b><b>G</b><b>O</b></div>
 <div id="board"><div id="grid"></div><textarea id="cellText" rows="1" maxlength="90" enterkeyhint="done" hidden></textarea></div>
+<div id="plainRow" class="row" hidden><button id="plain" type="button" aria-pressed="false">{{showOriginal}}</button></div>
 <p class="sr" id="live" aria-live="polite"></p>
 <div id="statsBox" hidden><h2>Stats</h2><ul id="stats"></ul></div>
 <div id="editor"><h2>{{squares}}</h2><label id="titleRow">{{title}}<input id="ti" maxlength="60" autocomplete="off"></label><div id="list"></div></div>
@@ -134,6 +138,8 @@ const N=[...Array(25).keys()],LINES=[[0,6,12,18,24],[4,8,12,16,20]];
 for(let i=0;i<5;i++)LINES.push([0,1,2,3,4].map(j=>i*5+j),[0,1,2,3,4].map(j=>j*5+i));
 const clone=o=>JSON.parse(JSON.stringify(o)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const blank=()=>({title:T.untitled,noel:false,order:[...N],cells:Object.fromEntries(N.map(i=>['c'+i,{t:'',s:'',l:false}]))});
+// plain: marks hidden on this screen only, to read the squares; the card itself does not change
+let plain=false;
 // d: card on screen; srv: last card received; fly: update being sent; q: changes waiting to be sent
 let d=blank(),srv=null,q=null,fly=null,edit=false,sel=null,won=0,last=0,busy=false,late=false,ws=null,nid=0,wait=500,tq=0,tf=0;
 const C=i=>d.cells['c'+i],say=t=>{$('sync').textContent=t||''};
@@ -173,15 +179,17 @@ function show(){
   B.classList.remove('wait');R.classList.add('ready');
   const f=o=>[o.order,N.map(i=>[o.cells['c'+i].t,o.cells['c'+i].l])];
   fields();if(same(f(was),f(d))&&grid.children.length)paint();else draw();
-  d.order.forEach((i,p)=>{if(was.cells['c'+i].s!==C(i).s)pop(grid.children[p])});
+  d.order.forEach((i,p)=>{if(!plain&&was.cells['c'+i].s!==C(i).s)pop(grid.children[p])});
 }
 const pop=b=>{b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
 const release=()=>{busy=false;if(late){late=false;show()}};
 function paint(){
+  $('plainRow').hidden=!plain&&N.every(i=>!C(i).s);grid.classList.toggle('plain',plain);
+  $('plain').setAttribute('aria-pressed',plain);$('plain').textContent=plain?T.showMarks:T.showOriginal;
   const lines=LINES.filter(l=>l.every(p=>C(d.order[p]).s==='on')),gold=new Set(lines.flat());
   [...grid.children].forEach((c,p)=>{
-    const i=d.order[p],{t,s}=C(i),b=c.querySelector('.body')||c;
-    c.classList.toggle('on',s==='on');c.classList.toggle('no',s==='no');c.classList.toggle('line',gold.has(p));c.classList.toggle('sel',edit&&sel===i);
+    const i=d.order[p],t=C(i).t,s=plain?'':C(i).s,b=c.querySelector('.body')||c;
+    c.classList.toggle('on',s==='on');c.classList.toggle('no',s==='no');c.classList.toggle('line',!plain&&gold.has(p));c.classList.toggle('sel',edit&&sel===i);
     if(edit||t.trim())b.setAttribute('aria-label',(t.trim()||T.empty)+(s==='on'?', '+T.green:s==='no'?', '+T.red:''));
   });
   B.classList.toggle('win',lines.length>0);
@@ -245,6 +253,7 @@ function draw(){
     if(!C(i).t.trim())return document.createElement('div');
     const b=document.createElement('button');b.type='button';b.textContent=label(C(i).t);
     b.onclick=()=>{
+      if(plain)return;
       // at least 0.2 s between two taps, to ignore double taps
       const now=performance.now();if(now-last<200)return;last=now;
       put({cells:{['c'+i]:{s:{'':'on',on:'no',no:''}[C(i).s]}}});paint();pop(b);
@@ -305,7 +314,8 @@ $('list').replaceChildren(...N.map(i=>{
   l.append(i+1,a);return l;
 }));
 $('ti').oninput=()=>{put({title:$('ti').value},500);paint()};
-$('edit').onclick=()=>{closeText();edit=!edit;draw()};
+$('edit').onclick=()=>{closeText();plain=false;edit=!edit;draw()};
+$('plain').onclick=()=>{closeText();edit=false;plain=!plain;draw()};
 $('mix').onclick=()=>{
   closeText();const o=[...d.order],m=N.filter(p=>!C(o[p]).l);
   for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),a=m[i],b=m[j];[o[a],o[b]]=[o[b],o[a]]}
