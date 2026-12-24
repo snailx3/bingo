@@ -59,6 +59,7 @@ export default {
     currentPassword: "Current password",
     newPassword: "New password",
     save: "Save",
+    showOriginal: "Show original version",
   },
   strings: {
     base: "/bingo/en/",
@@ -87,5 +88,7 @@ export default {
     wrongCurrent: "Wrong current password",
     notSaved: "Password not saved, 6 characters minimum",
     saved: "Password saved",
+    showOriginal: "Show original version",
+    showMarks: "Show the marks again",
   },
 };
